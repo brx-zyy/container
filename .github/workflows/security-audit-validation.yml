@@ -31,12 +31,16 @@ concurrency:
 jobs:
   oci-archive-unit-tests:
     name: OCI archive security regression tests
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Select Xcode
+      - name: Install Swift 6.2 toolchain
+        uses: swift-actions/setup-swift@v2
+        with:
+          swift-version: "6.2"
+      - name: Verify toolchain
         run: |
           xcode-select -p
           swift --version
