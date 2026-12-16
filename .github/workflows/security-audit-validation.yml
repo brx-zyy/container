@@ -1,0 +1,43 @@
+name: Security audit validation
+
+on:
+  push:
+    branches:
+      - security-audit/ci-validation
+    paths:
+      - "Sources/**"
+      - "Tests/**"
+      - "Package.swift"
+      - "Package.resolved"
+      - ".github/workflows/security-audit-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-audit-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  oci-archive-unit-tests:
+    name: OCI archive security regression tests
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Select Xcode
+        run: |
+          xcode-select -p
+          swift --version
+      - name: Resolve Swift package dependencies
+        run: swift package resolve
+      - name: Run OCI archive regression tests
+        run: swift test --filter OCIImageArchiveTests
+      - name: Record tested revision
+        if: always()
+        run: |
+          echo "commit=$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          echo "runner=$(uname -a)" >> "$GITHUB_STEP_SUMMARY"
+          swift --version >> "$GITHUB_STEP_SUMMARY" 2>&1 || true
