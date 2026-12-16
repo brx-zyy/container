@@ -10,6 +10,15 @@ on:
       - "Package.swift"
       - "Package.resolved"
       - ".github/workflows/security-audit-validation.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "Sources/**"
+      - "Tests/**"
+      - "Package.swift"
+      - "Package.resolved"
+      - ".github/workflows/security-audit-validation.yml"
   workflow_dispatch:
 
 permissions:
